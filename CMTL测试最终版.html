@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMTI 中医体质测试</title>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;}
+        body{background:#f6f0e9;color:#443a32;padding-bottom:60px;line-height:1.6;}
+        .wrap{max-width:700px;margin:0 auto;background:#fff;min-height:100vh;border-radius:20px;overflow:hidden;box-shadow:0 0 25px rgba(0,0,0,0.05);}
+        .start-page{padding:40px 26px;text-align:center;display:block;}
+        .start-page h1{font-size:30px;color:#7d5a47;margin-bottom:10px;font-weight:600;}
+        .start-page .sub-title{font-size:17px;color:#997e6b;margin-bottom:32px;}
+        .start-page .desc-box{background:#f6efe6;border-radius:16px;padding:26px;text-align:left;font-size:16px;color:#554a40;line-height:1.8;margin-bottom:32px;}
+        .gender-select{display:flex;gap:15px;justify-content:center;margin-bottom:25px;}
+        .gender-btn{flex:1;max-width:140px;padding:15px;border:2px solid #e8ddd0;border-radius:12px;background:#fff;cursor:pointer;transition:0.3s;font-size:16px;color:#554a40;pointer-events:auto;}
+        .gender-btn:hover{border-color:#c17a59;}
+        .gender-btn.selected{background:#c17a59;color:#fff;border-color:#c17a59;}
+        .start-page .btn-start{background:#c17a59;color:#fff;border:none;width:100%;padding:18px;border-radius:14px;font-size:18px;font-weight:bold;cursor:pointer;transition:0.3s;}
+        .start-page .btn-start:hover{background:#a56547;}
+        .start-page .btn-start:disabled{background:#ccc;cursor:not-allowed;}
+        .quiz-page{padding:35px 26px;display:none;}
+        .quiz-page .progress{height:8px;background:#f0e6dc;border-radius:99px;margin-bottom:28px;overflow:hidden;}
+        .quiz-page .progress-bar{height:100%;background:#c17a59;width:0%;transition:0.3s;}
+        .question{margin-bottom:28px;}
+        .question .q-text{font-size:20px;font-weight:500;margin-bottom:20px;line-height:1.6;}
+        .option{background:#f8f3ed;border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:0.2s;font-size:17px;outline:none;}
+        .option:hover{background:#f0e6dc;}
+        .option:focus{box-shadow:0 0 0 3px rgba(193,122,89,0.3);}
+        .option.active{background:#c17a59;color:#fff;}
+        .option[aria-checked="true"]{background:#c17a59;color:#fff;}
+        .btn-next{background:#c17a59;color:#fff;border:none;width:100%;padding:17px;border-radius:14px;font-size:17px;margin-top:24px;cursor:pointer;transition:0.3s;}
+        .btn-next:hover{background:#a56547;}
+        .btn-next:disabled{background:#ccc;cursor:not-allowed;}
+        .lock-page{padding:42px 26px;text-align:center;display:none;}
+        .lock-page h2{font-size:26px;color:#7d5a47;margin-bottom:16px;}
+        .lock-page .subtitle{font-size:17px;color:#6d5a4b;margin-bottom:28px;line-height:1.7;}
+        .preview-card{background:linear-gradient(135deg,#c17a59 0%,#a56547 100%);color:#fff;border-radius:16px;padding:20px;margin-bottom:25px;box-shadow:0 6px 20px rgba(193,122,89,0.25);}
+        .preview-card h3{font-size:20px;margin-bottom:8px;}
+        .preview-card .preview-nickname{font-size:15px;opacity:0.9;}
+        .survey-section{background:#f8f3ed;border-radius:16px;padding:25px;margin-bottom:20px;}
+        .survey-box{width:220px;height:220px;margin:0 auto 20px;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.1);background:#fff;display:flex;align-items:center;justify-content:center;}
+        .survey-box img{width:100%;height:100%;object-fit:cover;transition:opacity 0.3s;}
+        .survey-box img.loading{opacity:0.5;background:#f0e6dc;}
+        .survey-tip{font-size:14px;color:#997e6b;margin-bottom:15px;}
+        .btn-survey{background:#4a90e2;color:#fff;border:none;width:100%;padding:18px;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;transition:0.3s;margin-bottom:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
+        .btn-survey:hover{background:#357abd;transform:translateY(-2px);box-shadow:0 4px 12px rgba(74,144,226,0.3);}
+        .btn-survey::before{content:"📋";margin-right:8px;font-size:20px;}
+        .btn-survey:disabled{background:#999;cursor:not-allowed;transform:none;box-shadow:none;}
+        .btn-unlock{background:#ccc;color:#fff;border:none;width:100%;padding:18px;border-radius:12px;font-size:18px;font-weight:bold;cursor:not-allowed;transition:0.3s;display:inline-flex;align-items:center;justify-content:center;opacity:0.6;}
+        .btn-unlock.active{background:#7cb342;cursor:pointer;opacity:1;}
+        .btn-unlock.active:hover{background:#689f38;transform:translateY(-2px);box-shadow:0 4px 12px rgba(124,179,66,0.3);}
+        .btn-unlock::before{content:"🔒";margin-right:8px;font-size:20px;}
+        .btn-unlock.active::before{content:"🔓";}
+        .countdown-tip{font-size:13px;color:#c17a59;margin-top:10px;font-weight:500;}
+        .countdown-tip.hidden{display:none;}
+        .step-list{text-align:left;background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;}
+        .step-list h4{font-size:16px;color:#7d5a47;margin-bottom:15px;}
+        .step-item{display:flex;align-items:center;margin-bottom:12px;font-size:15px;color:#554a40;}
+        .step-item:last-child{margin-bottom:0;}
+        .step-num{width:28px;height:28px;border-radius:50%;background:#f0e6dc;color:#c17a59;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:12px;font-size:14px;}
+        .step-item.completed .step-num{background:#7cb342;color:#fff;}
+        .step-item.completed{color:#7cb342;}
+        .lock-page .tip{font-size:13px;color:#999;margin-top:15px;line-height:1.6;}
+        .result-page{padding:30px 20px;text-align:center;display:none;background:linear-gradient(180deg,#fff 0%,#f9f5f0 100%);}
+        .result-header{margin-bottom:20px;}
+        .result-page h2{font-size:24px;color:#7d5a47;margin-bottom:8px;font-weight:600;}
+        .type-card{background:linear-gradient(135deg,#c17a59 0%,#a56547 100%);color:#fff;border-radius:20px;padding:20px;margin-bottom:20px;box-shadow:0 8px 25px rgba(193,122,89,0.3);position:relative;overflow:hidden;}
+        .type-card::before{content:"";position:absolute;top:-50%;right:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%);animation:shimmer 3s infinite;}
+        @keyframes shimmer{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        .type-card h3{font-size:22px;margin-bottom:8px;position:relative;z-index:1;}
+        .type-card .nickname{font-size:16px;opacity:0.95;position:relative;z-index:1;}
+        .ip-section{margin-bottom:25px;}
+        .ip-img{width:70%;max-width:300px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,0.15);margin-bottom:15px;animation:float 3s ease-in-out infinite;transition:opacity 0.3s;background:#f0e6dc;}
+        .ip-img.loading{opacity:0.5;}
+        @keyframes float{0%,100%{transform:translateY(0px);}50%{transform:translateY(-10px);}}
+        .emoji-float{font-size:40px;display:inline-block;animation:bounce 2s infinite;margin:0 5px;}
+        @keyframes bounce{0%,100%{transform:translateY(0) scale(1);}25%{transform:translateY(-15px) scale(1.1);}50%{transform:translateY(0) scale(1);}75%{transform:translateY(-7px) scale(1.05);}}
+        .content-card{background:#fff;border-radius:16px;padding:20px;margin-bottom:15px;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,0.05);border:1px solid #f0e6dc;}
+        .content-card h4{font-size:17px;color:#c17a59;margin-bottom:15px;display:flex;align-items:center;font-weight:600;}
+        .content-card h4 .icon{font-size:20px;margin-right:8px;}
+        .feature-list{list-style:none;}
+        .feature-list li{padding:10px 0;border-bottom:1px dashed #f0e6dc;display:flex;align-items:flex-start;font-size:15px;color:#554a40;line-height:1.6;}
+        .feature-list li:last-child{border-bottom:none;}
+        .feature-list li .bullet{color:#c17a59;font-weight:bold;margin-right:10px;font-size:18px;min-width:24px;text-align:center;}
+        .tip-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+        .tip-tag{background:#f6efe6;color:#7d5a47;padding:6px 12px;border-radius:20px;font-size:13px;border:1px solid #e8ddd0;}
+        .btn-back{background:#c17a59;color:#fff;border:none;width:100%;padding:16px;border-radius:14px;font-size:17px;cursor:pointer;transition:0.3s;margin-top:10px;}
+        .btn-back:hover{background:#a56547;}
+        .score-detail{background:#f8f3ed;border-radius:12px;padding:15px;margin-top:15px;text-align:left;}
+        .score-detail h4{color:#7d5a47;margin-bottom:10px;font-size:15px;}
+        .score-bar{display:flex;align-items:center;margin-bottom:8px;font-size:13px;}
+        .score-label{width:60px;color:#554a40;}
+        .score-progress{flex:1;height:8px;background:#e8ddd0;border-radius:99px;margin:0 10px;overflow:hidden;}
+        .score-fill{height:100%;background:#c17a59;border-radius:99px;transition:0.5s;}
+        .score-value{width:30px;text-align:right;color:#7d5a47;font-weight:bold;}
+        .btn-share{background:#7cb342;color:#fff;border:none;width:100%;padding:16px;border-radius:14px;font-size:17px;cursor:pointer;transition:0.3s;margin-top:10px;display:inline-flex;align-items:center;justify-content:center;}
+        .btn-share:hover{background:#689f38;transform:translateY(-2px);}
+        .btn-share::before{content:"📤";margin-right:8px;}
+        .history-section{background:#f8f3ed;border-radius:16px;padding:20px;margin-bottom:15px;text-align:left;}
+        .history-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff;border-radius:10px;margin-bottom:10px;cursor:pointer;transition:0.2s;}
+        .history-item:hover{transform:translateX(5px);box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+        .history-type{font-weight:bold;color:#7d5a47;}
+        .history-date{font-size:13px;color:#997e6b;}
+        .history-empty{text-align:center;color:#997e6b;padding:20px;}
+        .loading-spinner{width:40px;height:40px;border:3px solid #f0e6dc;border-top-color:#c17a59;border-radius:50%;animation:spin 1s linear infinite;margin:20px auto;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+        @media (max-width:480px){.result-page{padding:20px 15px;}.type-card{padding:16px;}.type-card h3{font-size:18px;}.ip-img{width:80%;}}
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <!-- 1 开场页 -->
+        <div class="start-page" id="startPage">
+            <h1>CMTI 中医体质测试</h1>
+            <div class="sub-title">Chinese Medicine Type Indicator</div>
+
+            <div class="desc-box">
+                <p>📋 <strong>测试说明</strong></p><br>
+                <p>本测试依托<strong>大数据社区中医养生服务平台</strong>研发，依据《中医体质分类与判定》国家标准（ZY/T 157-2009），通过<strong>60道标准化体质评估</strong>，帮助大众科学认识自身体质。</p><br>
+                <p>• 共60题，根据自身真实情况选择（没有/很少/有时/总是）<br>
+                    • 结果<strong>仅供日常养生调理参考</strong>，不作为疾病诊断依据<br>
+                    • 如有身体不适，请及时就医<br>
+                    • 完成测试后填写问卷，解锁完整体质报告</p>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <p style="color:#7d5a47;font-weight:600;margin-bottom:15px;">请选择您的性别（部分题目会根据性别调整）</p>
+                <div class="gender-select">
+                    <div class="gender-btn" onclick="selectGender(this, 'male')" role="button" tabindex="0" aria-pressed="false">
+                        <span style="font-size:24px;">👨</span><br>男性
+                    </div>
+                    <div class="gender-btn" onclick="selectGender(this, 'female')" role="button" tabindex="0" aria-pressed="false">
+                        <span style="font-size:24px;">👩</span><br>女性
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-start" id="btnStart" onclick="startTest()" disabled>请先选择性别</button>
+
+            <div class="history-section" id="historySection" style="display:none;margin-top:30px;">
+                <h4 style="color:#7d5a47;margin-bottom:15px;text-align:center;">📚 测试历史</h4>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <!-- 2 答题页 -->
+        <div class="quiz-page" id="quizPage">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div id="questionBox"></div>
+            <button class="btn-next" id="btnNext" onclick="nextQuestion()">下一题</button>
+        </div>
+
+        <!-- 3 强制问卷页 -->
+        <div class="lock-page" id="lockPage">
+            <h2>🎉 测试完成</h2>
+            <p class="subtitle">您的体质报告已生成<br>请先填写问卷后查看完整结果</p>
+
+            <div class="preview-card">
+                <h3 id="previewType">-</h3>
+                <div class="preview-nickname" id="previewNickname">-</div>
+            </div>
+
+            <div class="step-list">
+                <h4>📌 完成步骤</h4>
+                <div class="step-item completed" id="step1">
+                    <div class="step-num">✓</div>
+                    <div>完成体质测试</div>
+                </div>
+                <div class="step-item" id="step2">
+                    <div class="step-num">2</div>
+                    <div>点击下方按钮填写问卷</div>
+                </div>
+                <div class="step-item" id="step3">
+                    <div class="step-num">3</div>
+                    <div>填写完成后解锁结果</div>
+                </div>
+            </div>
+
+            <div class="survey-section">
+                <div class="survey-box" id="surveyBox">
+                    <img src="https://s3.bmp.ovh/2026/04/12/VH6AyuqH.jpg" alt="问卷调查二维码" id="surveyImg" />
+                </div>
+                <div class="survey-tip">请完成问卷后返回本页面</div>
+
+                <button class="btn-survey" id="btnSurvey" onclick="openSurvey()">
+                    去填写问卷
+                </button>
+
+                <button class="btn-unlock" id="btnUnlock" onclick="unlockResult()" disabled>
+                    请先填写问卷
+                </button>
+
+                <div class="countdown-tip hidden" id="countdownTip">
+                    ⏱️ 请认真填写问卷，<span id="countdown">30</span>秒后可解锁
+                </div>
+            </div>
+
+            <p class="tip">
+                💡 问卷填写约需1-2分钟<br>
+                您的反馈对我们传承中医文化非常重要
+            </p>
+        </div>
+
+        <!-- 4 结果页 -->
+        <div class="result-page" id="resultPage">
+            <div class="result-header">
+                <h2>🎯 你的体质报告</h2>
+            </div>
+
+            <div class="type-card">
+                <h3 id="typeTitle">-</h3>
+                <div class="nickname" id="typeNickname">-</div>
+            </div>
+
+            <div class="ip-section">
+                <img src="" class="ip-img" id="ipImg" alt="体质IP形象">
+                <div id="emojiArea"></div>
+            </div>
+
+            <div class="content-card">
+                <h4><span class="icon">📊</span>体质得分详情</h4>
+                <div class="score-detail" id="scoreDetail"></div>
+            </div>
+
+            <div class="content-card">
+                <h4><span class="icon">📖</span>体质简介</h4>
+                <p id="typeDesc" style="font-size:15px;color:#554a40;line-height:1.8;"></p>
+            </div>
+
+            <div class="content-card">
+                <h4><span class="icon">🔍</span>典型特征</h4>
+                <ul class="feature-list" id="featureList"></ul>
+            </div>
+
+            <div class="content-card">
+                <h4><span class="icon">💡</span>调理建议</h4>
+                <ul class="feature-list" id="tipList"></ul>
+            </div>
+
+            <div class="content-card">
+                <h4><span class="icon">🥗</span>推荐食疗</h4>
+                <div class="tip-tags" id="foodTags"></div>
+            </div>
+
+            <button class="btn-share" onclick="shareResult()">📤 分享结果</button>
+            <button class="btn-back" onclick="goBack()">🔄 重新测试</button>
+        </div>
+
+    </div>
+
+    <script>
+        const config = {
+            surveyUrl: "https://v.wjx.cn/vm/YOEHCOS.aspx",
+            storageKey: "cmti_result_type_final_v3",
+            minSurveyTime: 30,
+            resultExpiryHours: 24
+        };
+        
+        const imageConfig = {
+            "平和质": "https://s3.bmp.ovh/2026/04/12/KPGQq5Cn.png",
+            "气虚质": "https://s3.bmp.ovh/2026/04/12/yZ5ZJvGs.png",
+            "阳虚质": "https://s3.bmp.ovh/2026/04/12/cSDfA4zb.png",
+            "阴虚质": "https://s3.bmp.ovh/2026/04/12/qFIASXot.png",
+            "痰湿质": "https://s3.bmp.ovh/2026/04/12/ux2IRGxC.png",
+            "湿热质": "https://s3.bmp.ovh/2026/04/12/YdUtW3kt.png",
+            "血瘀质": "https://s3.bmp.ovh/2026/04/12/CTd6Zibf.png",
+            "气郁质": "https://s3.bmp.ovh/2026/04/12/NYaYLJjJ.png",
+            "特禀质": "https://s3.bmp.ovh/2026/04/12/fjzyJ3wm.png"
+        };
+        
+        const fallbackImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23f6efe6' width='300' height='300'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23997e6b' font-size='16'%3E体质形象加载中...%3C/text%3E%3C/svg%3E";
+        
+        const typeDetails = {
+            "平和质": {
+                name: "平和质｜PH-CMTI",
+                nickname: "人间标准体质 🌟",
+                desc: "恭喜你！这是最理想的体质状态。阴阳气血调和，体态适中，面色红润，精力充沛，脏腑功能强健。",
+                features: [
+                    {icon:"💪", text:"精力充沛，不易疲劳"},
+                    {icon:"😴", text:"睡眠安稳，醒后精神好"},
+                    {icon:"🌸", text:"面色红润，气色佳"},
+                    {icon:"🍽️", text:"食欲正常，消化良好"},
+                    {icon:"🌡️", text:"耐寒耐热，适应力强"}
+                ],
+                tips: [
+                    {icon:"🌙", text:"保持规律作息，早睡早起"},
+                    {icon:"🥗", text:"饮食均衡，粗细搭配"},
+                    {icon:"🏃", text:"适量运动，持之以恒"},
+                    {icon:"😊", text:"心态平和，避免过激情志"}
+                ],
+                foods: ["五谷杂粮", "新鲜蔬果", "优质蛋白", "坚果适量"],
+                emojis: ["✨", "🌿", "💪", "🌸"]
+            },
+            "气虚质": {
+                name: "气虚质｜QX-CMTI",
+                nickname: "脆皮打工人 😮‍💨",
+                desc: "元气不足，容易疲劳。说话声音低弱，容易出汗，抵抗力较差，容易感冒。",
+                features: [
+                    {icon:"😴", text:"容易疲劳，气短懒言"},
+                    {icon:"💨", text:"声音低弱，说话无力"},
+                    {icon:"💦", text:"容易出汗，动则尤甚"},
+                    {icon:"🤧", text:"抵抗力弱，易感冒"},
+                    {icon:"😵", text:"头晕健忘，注意力不集中"}
+                ],
+                tips: [
+                    {icon:"🛌", text:"避免过度劳累，保证充足睡眠"},
+                    {icon:"🚶", text:"选择温和运动，如散步、八段锦"},
+                    {icon:"🌬️", text:"注意保暖，避免汗出当风"},
+                    {icon:"🍵", text:"可常饮黄芪、党参茶"}
+                ],
+                foods: ["山药", "小米", "红枣", "黄芪", "鸡肉", "牛肉"],
+                emojis: ["😮‍💨", "💪", "🍵", "🛌"]
+            },
+            "阳虚质": {
+                name: "阳虚质｜YX-CMTI",
+                nickname: "行走小冷库 ❄️",
+                desc: "阳气不足，畏寒怕冷。手脚常年冰凉，喜热饮食，精神不振，大便稀溏。",
+                features: [
+                    {icon:"❄️", text:"畏寒怕冷，手脚不温"},
+                    {icon:"🧣", text:"喜热饮食，喜暖怕冷"},
+                    {icon:"😔", text:"精神不振，萎靡懒动"},
+                    {icon:"💩", text:"大便稀溏，小便清长"},
+                    {icon:"👩", text:"女性易痛经，得热则缓"}
+                ],
+                tips: [
+                    {icon:"🔥", text:"注意腰腹、四肢保暖"},
+                    {icon:"🛁", text:"常泡脚，温通阳气"},
+                    {icon:"☀️", text:"多晒太阳，补充阳气"},
+                    {icon:"🚫", text:"少吃生冷寒凉食物"}
+                ],
+                foods: ["生姜", "羊肉", "桂圆", "核桃", "韭菜", "茴香"],
+                emojis: ["❄️", "🔥", "☀️", "🧣"]
+            },
+            "阴虚质": {
+                name: "阴虚质｜YI-CMTI",
+                nickname: "熬夜小火人 🔥",
+                desc: "阴液亏少，内热偏盛。口干咽燥，手足心热，易失眠，皮肤偏干，性情急躁。",
+                features: [
+                    {icon:"👅", text:"口干咽燥，总想喝水"},
+                    {icon:"🔥", text:"手足心热，午后潮热"},
+                    {icon:"😰", text:"易失眠，多梦易醒"},
+                    {icon:"🧴", text:"皮肤干燥，眼睛干涩"},
+                    {icon:"😤", text:"性情急躁，易发脾气"}
+                ],
+                tips: [
+                    {icon:"🌙", text:"避免熬夜，11点前入睡"},
+                    {icon:"🌶️", text:"少吃辛辣刺激食物"},
+                    {icon:"😌", text:"保持心情平静，避免激动"},
+                    {icon:"💧", text:"多喝水，补充阴液"}
+                ],
+                foods: ["百合", "银耳", "梨", "麦冬", "枸杞", "鸭肉"],
+                emojis: ["🔥", "💧", "🌙", "😌"]
+            },
+            "痰湿质": {
+                name: "痰湿质｜TS-CMTI",
+                nickname: "易胖水肿体 💧",
+                desc: "痰湿凝聚，形体肥胖。身体沉重，腹部松软，面部油脂多，口黏腻，易困倦。",
+                features: [
+                    {icon:"⚖️", text:"形体肥胖，腹部松软"},
+                    {icon:"💧", text:"身体沉重，易浮肿"},
+                    {icon:"🧈", text:"面部油脂多，头发易油"},
+                    {icon:"👄", text:"口中黏腻，痰多"},
+                    {icon:"😪", text:"容易困倦，嗜睡"}
+                ],
+                tips: [
+                    {icon:"🏃", text:"坚持有氧运动，出汗祛湿"},
+                    {icon:"🍬", text:"少吃甜食、油腻食物"},
+                    {icon:"🍺", text:"避免饮酒，以免助湿"},
+                    {icon:"🛏️", text:"饭后不宜立即躺下"}
+                ],
+                foods: ["薏米", "赤小豆", "冬瓜", "荷叶", "山楂", "白萝卜"],
+                emojis: ["💧", "🏃", "🥗", "⚖️"]
+            },
+            "湿热质": {
+                name: "湿热质｜SR-CMTI",
+                nickname: "爆痘暴躁哥 😤",
+                desc: "湿热内蕴，面垢油光。易生痤疮，口苦口干，大便黏滞，小便短黄，性情急躁。",
+                features: [
+                    {icon:"🧴", text:"面部油腻，易生痤疮"},
+                    {icon:"👅", text:"口苦口干，口臭明显"},
+                    {icon:"💩", text:"大便黏滞，不畅不爽"},
+                    {icon:"🚽", text:"小便短黄，有灼热感"},
+                    {icon:"😡", text:"性情急躁，易发怒"}
+                ],
+                tips: [
+                    {icon:"🌶️", text:"少吃辛辣油炸烧烤"},
+                    {icon:"🍺", text:"戒烟限酒，避免助热"},
+                    {icon:"💤", text:"避免熬夜，保证睡眠"},
+                    {icon:"🧘", text:"保持情绪稳定，避免急躁"}
+                ],
+                foods: ["绿豆", "芹菜", "冬瓜", "苦瓜", "莲藕", "薏米"],
+                emojis: ["😤", "🔥", "💧", "🧴"]
+            },
+            "血瘀质": {
+                name: "血瘀质｜XY-CMTI",
+                nickname: "暗沉倒霉蛋 🖤",
+                desc: "血行不畅，肤色晦暗。易生色斑，易出淤青，女性多见痛经，舌质紫暗。",
+                features: [
+                    {icon:"🌑", text:"肤色晦暗，色素沉着"},
+                    {icon:"🟤", text:"易生色斑，黑眼圈重"},
+                    {icon:"💜", text:"身体易出淤青"},
+                    {icon:"👩", text:"女性痛经，经血有块"},
+                    {icon:"👅", text:"舌质紫暗，或有瘀点"}
+                ],
+                tips: [
+                    {icon:"🏃", text:"多做舒展运动，促进血行"},
+                    {icon:"🛁", text:"可温水泡脚，活血化瘀"},
+                    {icon:"🧘", text:"避免久坐，定时活动"},
+                    {icon:"😊", text:"保持心情舒畅，避免抑郁"}
+                ],
+                foods: ["山楂", "玫瑰花", "红糖", "黑木耳", "洋葱", "黄酒"],
+                emojis: ["🖤", "💜", "🏃", "🩸"]
+            },
+            "气郁质": {
+                name: "气郁质｜QY-CMTI",
+                nickname: "内耗林黛玉 😢",
+                desc: "气机郁滞，情志不畅。情绪低落，多愁善感，胸闷喜叹气，失眠多梦。",
+                features: [
+                    {icon:"😔", text:"情绪低落，多愁善感"},
+                    {icon:"💭", text:"思虑过多，易焦虑"},
+                    {icon:"😮‍💨", text:"胸闷喜叹气"},
+                    {icon:"😴", text:"睡眠浅，易醒多梦"},
+                    {icon:"🌧️", text:"对刺激敏感，易感伤"}
+                ],
+                tips: [
+                    {icon:"🎵", text:"多听轻快音乐，调节情志"},
+                    {icon:"👥", text:"多参与社交活动，结交朋友"},
+                    {icon:"🌳", text:"多到户外活动，亲近自然"},
+                    {icon:"🗣️", text:"学会倾诉，释放压力"}
+                ],
+                foods: ["陈皮", "佛手", "玫瑰花", "茉莉花", "柑橘", "香菜"],
+                emojis: ["😢", "🌸", "🎵", "🌳"]
+            },
+            "特禀质": {
+                name: "特禀质｜TB-CMTI",
+                nickname: "过敏易碎品 🤧",
+                desc: "先天失常，过敏体质。易过敏，皮肤敏感，易打喷嚏，对季节变化敏感。",
+                features: [
+                    {icon:"🤧", text:"易打喷嚏，流清涕"},
+                    {icon:"🩹", text:"皮肤过敏，易起疹子"},
+                    {icon:"🌸", text:"对花粉、尘螨过敏"},
+                    {icon:"🍤", text:"对某些食物过敏"},
+                    {icon:"🌡️", text:"季节变化时易不适"}
+                ],
+                tips: [
+                    {icon:"🧹", text:"保持室内清洁，减少尘螨"},
+                    {icon:"🌬️", text:"注意空气流通，避免花粉"},
+                    {icon:"🛡️", text:"增强体质，提高免疫力"},
+                    {icon:"📝", text:"记录过敏原，尽量避免"}
+                ],
+                foods: ["山药", "红枣", "枸杞", "蜂蜜", "灵芝", "燕麦"],
+                emojis: ["🤧", "🛡️", "💪", "🌸"]
+            }
+        };
+        
+        // ==================== 精确60道题目 ====================
+        const questions = [
+            // ===== 平和质（6题）=====
+            {q:"您精力充沛，不容易感到疲劳？",o:["没有","很少","有时","总是"], types:["平和质"]},
+            {q:"您睡眠质量好，入睡快且不易醒？",o:["没有","很少","有时","总是"], types:["平和质"]},
+            {q:"您面色红润，气色好？",o:["没有","很少","有时","总是"], types:["平和质"]},
+            {q:"您胃口好，消化功能正常？",o:["没有","很少","有时","总是"], types:["平和质"]},
+            {q:"您大小便正常，排便顺畅？",o:["没有","很少","有时","总是"], types:["平和质"]},
+            {q:"您适应环境变化的能力强？",o:["没有","很少","有时","总是"], types:["平和质"]},
+            
+            // ===== 气虚质（7题）=====
+            {q:"您容易疲劳，说话声音低弱？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            {q:"您容易出汗，稍微活动就出汗？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            {q:"您容易感冒，抵抗力差？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            {q:"您气短懒言，不想说话？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            {q:"您头晕健忘，注意力不集中？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            {q:"您活动后容易气喘？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            {q:"您肌肉松软，没有力量感？",o:["没有","很少","有时","总是"], types:["气虚质"]},
+            
+            // ===== 阳虚质（7题）- 第7题性别适配 =====
+            {q:"您怕冷，手脚冰凉，喜欢喝热饮？",o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            {q:"您精神不振，缺乏活力？",o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            {q:"您大便稀溏，不成形，吃凉的容易腹泻？",o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            {q:"您小便清长，夜尿多？",o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            {q:"您背部或腰膝怕冷？",o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            {q:"您肤色偏白，缺乏光泽？",o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            // 第7题：性别适配（女性/男性不同表述）
+            {q_female:"您有痛经，热敷能缓解？", q_male:"您腰膝冷痛，精力不足？", o:["没有","很少","有时","总是"], types:["阳虚质"]},
+            
+            // ===== 阴虚质（7题）=====
+            {q:"您口干咽燥，总想喝水，皮肤干燥？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            {q:"您手脚心发热，或午后潮热？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            {q:"您容易失眠，睡眠浅，多梦易醒？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            {q:"您大便干燥，排便困难？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            {q:"您性情急躁，容易发脾气？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            {q:"您面部两颧潮红或偏红？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            {q:"您眼睛干涩，视物模糊？",o:["没有","很少","有时","总是"], types:["阴虚质"]},
+            
+            // ===== 痰湿质（6题）=====
+            {q:"您腹部松软肥胖，面部皮肤油脂较多？",o:["没有","很少","有时","总是"], types:["痰湿质"]},
+            {q:"您感到身体沉重不轻松，容易困倦？",o:["没有","很少","有时","总是"], types:["痰湿质"]},
+            {q:"您口中黏腻，或有甜味，痰多？",o:["没有","很少","有时","总是"], types:["痰湿质"]},
+            {q:"您舌苔厚腻，有齿痕？",o:["没有","很少","有时","总是"], types:["痰湿质"]},
+            {q:"您胸闷，感觉有东西堵着？",o:["没有","很少","有时","总是"], types:["痰湿质"]},
+            {q:"您食欲好但消化慢，饭后容易胀？",o:["没有","很少","有时","总是"], types:["痰湿质"]},
+            
+            // ===== 湿热质（6题）- 第6题性别适配 =====
+            {q:"您面部油腻，容易生痤疮粉刺，口苦有异味？",o:["没有","很少","有时","总是"], types:["湿热质"]},
+            {q:"您大便黏滞不爽，或便秘，小便发黄？",o:["没有","很少","有时","总是"], types:["湿热质"]},
+            {q:"您容易出汗，体味重，怕热？",o:["没有","很少","有时","总是"], types:["湿热质"]},
+            {q:"您性情急躁，容易发怒？",o:["没有","很少","有时","总是"], types:["湿热质"]},
+            {q:"您舌质偏红，舌苔黄腻？",o:["没有","很少","有时","总是"], types:["湿热质"]},
+            // 第6题：性别适配
+            {q_female:"您白带色黄、有异味？", q_male:"您阴囊潮湿、有异味？", o:["没有","很少","有时","总是"], types:["湿热质"]},
+            
+            // ===== 血瘀质（6题）- 第6题性别适配 =====
+            {q:"您肤色晦暗，色素沉着，容易出现瘀斑？",o:["没有","很少","有时","总是"], types:["血瘀质"]},
+            {q:"您容易忘事，健忘，注意力不集中？",o:["没有","很少","有时","总是"], types:["血瘀质"]},
+            {q:"您舌质紫暗，或有瘀点，舌下静脉粗黑？",o:["没有","很少","有时","总是"], types:["血瘀质"]},
+            {q:"您身体某些部位常有固定疼痛，按压加重？",o:["没有","很少","有时","总是"], types:["血瘀质"]},
+            {q:"您皮肤干燥，容易瘙痒，秋冬加重？",o:["没有","很少","有时","总是"], types:["血瘀质"]},
+            // 第6题：性别适配
+            {q_female:"您痛经，经血有血块、颜色暗？", q_male:"您面色晦暗，易有黑眼圈？", o:["没有","很少","有时","总是"], types:["血瘀质"]},
+            
+            // ===== 气郁质（7题）=====
+            {q:"您情绪低落，闷闷不乐，容易紧张焦虑？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            {q:"您容易害怕或受到惊吓，多愁善感？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            {q:"您胸闷叹气，喜欢长出气，咽喉有异物感？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            {q:"您睡眠质量差，容易早醒，或多梦？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            {q:"您容易感到孤独，不愿与人交往？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            {q:"您胁肋部胀痛，情绪波动时加重？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            {q:"您咽喉部有异物感，吞不下吐不出？",o:["没有","很少","有时","总是"], types:["气郁质"]},
+            
+            // ===== 特禀质（8题）=====
+            {q:"您容易过敏（药物、食物、花粉、尘螨等）？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您容易打喷嚏、鼻塞、流鼻涕，像过敏性鼻炎？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您皮肤容易起荨麻疹、风团、湿疹？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您季节变化或异味刺激容易咳嗽、气喘？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您对药物、化妆品等容易过敏？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您父母或兄弟姐妹有过敏体质或遗传性疾病？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您婴幼儿时期容易起湿疹或奶癣？",o:["没有","很少","有时","总是"], types:["特禀质"]},
+            {q:"您接触宠物或灰尘后容易打喷嚏、皮肤痒？",o:["没有","很少","有时","总是"], types:["特禀质"]}
+        ];
+        
+        let currentQ = 0;
+        let answers = [];
+        let userType = "";
+        let allScores = {};
+        let surveyOpened = false;
+        let countdownInterval = null;
+        let selectedGender = null;
+        
+        // 性别选择函数 - 确保在页面加载后可用
+        function selectGender(el, gender){
+            // 移除其他选中状态
+            document.querySelectorAll('.gender-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.setAttribute('aria-pressed', 'false');
+            });
+            
+            // 设置当前选中
+            el.classList.add('selected');
+            el.setAttribute('aria-pressed', 'true');
+            selectedGender = gender;
+            
+            // 启用开始按钮
+            const btnStart = document.getElementById('btnStart');
+            if(btnStart){
+                btnStart.disabled = false;
+                btnStart.innerHTML = gender === 'male' ? '👨 开始测试' : '👩 开始测试';
+            }
+        }
+        
+        function saveToHistory(type, scores){
+            const history = JSON.parse(localStorage.getItem('cmti_history') || '[]');
+            const record = {
+                type: type,
+                scores: scores,
+                date: new Date().toISOString(),
+                timestamp: Date.now()
+            };
+            history.unshift(record);
+            if(history.length > 10) history.pop();
+            localStorage.setItem('cmti_history', JSON.stringify(history));
+        }
+        
+        function loadHistory(){
+            const history = JSON.parse(localStorage.getItem('cmti_history') || '[]');
+            const container = document.getElementById('historyList');
+            const section = document.getElementById('historySection');
+            
+            if(history.length === 0){
+                if(section) section.style.display = 'none';
+                return;
+            }
+            
+            if(section) section.style.display = 'block';
+            if(container){
+                container.innerHTML = history.map(h => {
+                    const date = new Date(h.date);
+                    const dateStr = `${date.getMonth()+1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2,'0')}`;
+                    const typeInfo = typeDetails[h.type];
+                    return `
+                        <div class="history-item" onclick="loadHistoryResult('${h.timestamp}')">
+                            <div>
+                                <div class="history-type">${typeInfo.name}</div>
+                                <div style="font-size:12px;color:#997e6b;margin-top:2px;">${typeInfo.nickname}</div>
+                            </div>
+                            <div class="history-date">${dateStr}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        function loadHistoryResult(timestamp){
+            const history = JSON.parse(localStorage.getItem('cmti_history') || '[]');
+            const record = history.find(h => h.timestamp == timestamp);
+            if(!record) return;
+            
+            const hoursPassed = (Date.now() - record.timestamp) / (1000 * 60 * 60);
+            if(hoursPassed > config.resultExpiryHours){
+                alert('该结果已过期（超过24小时），请重新测试');
+                return;
+            }
+            
+            userType = record.type;
+            allScores = record.scores;
+            const startPage = document.getElementById('startPage');
+            if(startPage) startPage.style.display = 'none';
+            showResult();
+        }
+        
+        function shareResult(){
+            const t = typeDetails[userType];
+            const shareText = `【我的中医体质测试】\n${t.name}\n${t.nickname}\n\n快来看看你是什么体质！`;
+            
+            if(navigator.share){
+                navigator.share({
+                    title: 'CMTI 中医体质测试',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(err => console.log('分享失败', err));
+            }else{
+                navigator.clipboard.writeText(shareText + '\n' + window.location.href).then(() => {
+                    alert('结果已复制到剪贴板，快去分享吧！');
+                }).catch(() => {
+                    const input = document.createElement('textarea');
+                    input.value = shareText + '\n' + window.location.href;
+                    document.body.appendChild(input);
+                    input.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(input);
+                    alert('结果已复制到剪贴板！');
+                });
+            }
+        }
+        
+        function loadImageWithFallback(imgElement, src){
+            if(!imgElement) return;
+            imgElement.classList.add('loading');
+            imgElement.src = fallbackImage;
+            
+            const img = new Image();
+            img.onload = () => {
+                imgElement.src = src;
+                imgElement.classList.remove('loading');
+            };
+            img.onerror = () => {
+                console.error('图片加载失败:', src);
+                imgElement.alt = '体质形象加载失败';
+            };
+            img.src = src;
+        }
+        
+        function startTest(){
+            if(!selectedGender){
+                alert("请先选择性别");
+                return;
+            }
+            
+            // 验证题目数量
+            if(questions.length !== 60){
+                console.error(`题目数量错误：实际${questions.length}题`);
+                alert(`系统错误：题目数量不匹配（${questions.length}题），请联系管理员`);
+                return;
+            }
+            
+            localStorage.setItem("cmti_gender", selectedGender);
+            const startPage = document.getElementById('startPage');
+            const quizPage = document.getElementById('quizPage');
+            if(startPage) startPage.style.display = "none";
+            if(quizPage) quizPage.style.display = "block";
+            currentQ = 0;
+            answers = [];
+            renderQuestion();
+        }
+        
+        function renderQuestion(){
+            const q = questions[currentQ];
+            const questionBox = document.getElementById('questionBox');
+            if(!questionBox) return;
+            
+            // 根据性别选择题目表述
+            let questionText = q.q;
+            if(q.q_female && q.q_male){
+                questionText = selectedGender === 'female' ? q.q_female : q.q_male;
+            }
+            
+            let html = `<div class="question"><div class="q-text">${currentQ+1}、${questionText}</div>`;
+            q.o.forEach((opt,i)=>{
+                html+=`<div class="option" data-val="${i}" role="radio" aria-checked="false" tabindex="0" onclick="select(this)" onkeydown="handleKey(event,this)">${opt}</div>`;
+            });
+            html += "</div>";
+            questionBox.innerHTML = html;
+            updateProgress();
+            
+            setTimeout(() => {
+                const firstOption = document.querySelector('.option');
+                if(firstOption) firstOption.focus();
+            }, 100);
+        }
+        
+        function handleKey(event, el){
+            if(event.key === 'Enter' || event.key === ' '){
+                event.preventDefault();
+                select(el);
+            } else if(event.key === 'ArrowDown'){
+                event.preventDefault();
+                const next = el.nextElementSibling;
+                if(next) next.focus();
+            } else if(event.key === 'ArrowUp'){
+                event.preventDefault();
+                const prev = el.previousElementSibling;
+                if(prev) prev.focus();
+            }
+        }
+        
+        function select(el){
+            document.querySelectorAll(".option").forEach(o=>{
+                o.classList.remove("active");
+                o.setAttribute("aria-checked", "false");
+            });
+            el.classList.add("active");
+            el.setAttribute("aria-checked", "true");
+            
+            setTimeout(() => {
+                if(currentQ < questions.length - 1){
+                    nextQuestion();
+                }
+            }, 300);
+        }
+        
+        function nextQuestion(){
+            const sel = document.querySelector(".option.active");
+            if(!sel){
+                const btn = document.getElementById('btnNext');
+                if(btn){
+                    btn.innerHTML = '⚠️ 请选择一项';
+                    setTimeout(() => btn.innerHTML = '下一题', 1500);
+                }
+                return;
+            }
+            answers.push(Number(sel.dataset.val));
+            currentQ++;
+            if(currentQ >= questions.length){
+                calculateResult();
+                showLock();
+            }else{
+                renderQuestion();
+            }
+        }
+        
+        function updateProgress(){
+            const progressBar = document.getElementById('progressBar');
+            if(!progressBar) return;
+            let per = (currentQ/questions.length)*100;
+            progressBar.style.width = per+"%";
+        }
+        
+        function calculateResult(){
+            const scores = {
+                "平和质": 0, "气虚质": 0, "阳虚质": 0, "阴虚质": 0,
+                "湿热质": 0, "痰湿质": 0, "气郁质": 0, "特禀质": 0, "血瘀质": 0
+            };
+        
+            answers.forEach((score, idx) => {
+                const q = questions[idx];
+                if (q.types) {
+                    q.types.forEach(type => {
+                        scores[type] += score;
+                    });
+                }
+            });
+        
+            allScores = scores;
+            saveToHistory(userType, scores);
+        
+            let maxScore = -1;
+            let maxType = "平和质";
+        
+            for (let type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    maxType = type;
+                }
+            }
+        
+            const otherTypes = Object.keys(scores).filter(k => k !== "平和质");
+            const otherTotal = otherTypes.reduce((sum, k) => sum + scores[k], 0);
+            const avgOther = otherTotal / otherTypes.length;
+        
+            if (scores["平和质"] >= 12 && avgOther < 8) {
+                userType = "平和质";
+            } else {
+                userType = maxType;
+            }
+        
+            const saveData = {
+                type: userType,
+                scores: scores,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(config.storageKey, JSON.stringify(saveData));
+        }
+        
+        function showLock(){
+            const quizPage = document.getElementById('quizPage');
+            const lockPage = document.getElementById('lockPage');
+            if(quizPage) quizPage.style.display = "none";
+            if(lockPage) lockPage.style.display = "block";
+        
+            const t = typeDetails[userType];
+            const previewType = document.getElementById('previewType');
+            const previewNickname = document.getElementById('previewNickname');
+            if(previewType) previewType.innerText = t.name;
+            if(previewNickname) previewNickname.innerText = t.nickname;
+            
+            // 第1步已经在HTML中设置为completed状态，不需要重复设置
+        }
+        
+        function openSurvey(){
+            if(surveyOpened) return;
+        
+            surveyOpened = true;
+            const openTime = Date.now();
+            localStorage.setItem("cmti_survey_opened", openTime);
+        
+            const step2 = document.getElementById('step2');
+            if(step2){
+                step2.classList.add("completed");
+                step2.innerHTML = '<div class="step-num">✓</div><div>已打开问卷（请填写）</div>';
+            }
+        
+            const btnSurvey = document.getElementById("btnSurvey");
+            if(btnSurvey){
+                btnSurvey.innerHTML = "✓ 问卷已打开";
+                btnSurvey.disabled = true;
+            }
+        
+            const countdownTip = document.getElementById("countdownTip");
+            if(countdownTip) countdownTip.classList.remove("hidden");
+        
+            let remaining = config.minSurveyTime;
+            const countdownEl = document.getElementById("countdown");
+            if(countdownEl) countdownEl.innerText = remaining;
+        
+            countdownInterval = setInterval(() => {
+                remaining--;
+                if(countdownEl) countdownEl.innerText = remaining;
+                if(remaining <= 0){
+                    clearInterval(countdownInterval);
+                    enableUnlock();
+                }
+            }, 1000);
+        
+            window.open(config.surveyUrl, '_blank');
+        }
+        
+        function enableUnlock(){
+            const btnUnlock = document.getElementById("btnUnlock");
+            if(btnUnlock){
+                btnUnlock.disabled = false;
+                btnUnlock.classList.add("active");
+                btnUnlock.innerHTML = "🔓 填写完成，解锁结果";
+            }
+        
+            const step3 = document.getElementById('step3');
+            if(step3){
+                step3.classList.add("completed");
+                step3.innerHTML = '<div class="step-num">✓</div><div>可以解锁结果了</div>';
+            }
+        
+            const countdownTip = document.getElementById("countdownTip");
+            if(countdownTip) countdownTip.classList.add("hidden");
+        }
+        
+        function unlockResult(){
+            if(!surveyOpened){
+                alert('请先点击"去填写问卷"按钮打开问卷！');
+                return;
+            }
+        
+            const openTime = localStorage.getItem("cmti_survey_opened");
+            if(!openTime){
+                alert("请先填写问卷！");
+                return;
+            }
+        
+            const elapsed = Math.floor((Date.now() - parseInt(openTime)) / 1000);
+            if(elapsed < config.minSurveyTime){
+                alert(`请认真填写问卷！还需等待 ${config.minSurveyTime - elapsed} 秒`);
+                return;
+            }
+        
+            showResult();
+        }
+        
+        function showResult(){
+            const lockPage = document.getElementById('lockPage');
+            const resultPage = document.getElementById('resultPage');
+            if(lockPage) lockPage.style.display = "none";
+            if(resultPage) resultPage.style.display = "block";
+        
+            const t = typeDetails[userType];
+        
+            const typeTitle = document.getElementById('typeTitle');
+            const typeNickname = document.getElementById('typeNickname');
+            const typeDesc = document.getElementById('typeDesc');
+            
+            if(typeTitle) typeTitle.innerText = t.name;
+            if(typeNickname) typeNickname.innerText = t.nickname;
+            if(typeDesc) typeDesc.innerText = t.desc;
+            
+            loadImageWithFallback(document.getElementById("ipImg"), imageConfig[userType]);
+        
+            const scoreDetail = document.getElementById('scoreDetail');
+            if(scoreDetail){
+                scoreDetail.innerHTML = Object.entries(allScores)
+                    .sort((a,b) => b[1] - a[1])
+                    .map(([type, score]) => {
+                        const maxPossible = type === "平和质" ? 18 : (type === "特禀质" ? 24 : 21);
+                        const percentage = Math.min(100, (score / maxPossible) * 100);
+                        const isPrimary = type === userType;
+                        return `
+                            <div class="score-bar" style="${isPrimary ? 'font-weight:bold;' : ''}">
+                                <div class="score-label">${type.replace('质','')}</div>
+                                <div class="score-progress">
+                                    <div class="score-fill" style="width:${percentage}%; ${isPrimary ? 'background:#7cb342;' : ''}"></div>
+                                </div>
+                                <div class="score-value">${score}分</div>
+                            </div>
+                        `;
+                    }).join('');
+            }
+        
+            const emojiArea = document.getElementById('emojiArea');
+            if(emojiArea){
+                emojiArea.innerHTML = t.emojis.map((emoji, i) => 
+                    `<span class="emoji-float" style="animation-delay:${i*0.2}s">${emoji}</span>`
+                ).join('');
+            }
+        
+            const featureList = document.getElementById('featureList');
+            if(featureList){
+                featureList.innerHTML = t.features.map(f => 
+                    `<li><span class="bullet">${f.icon}</span>${f.text}</li>`
+                ).join('');
+            }
+        
+            const tipList = document.getElementById('tipList');
+            if(tipList){
+                tipList.innerHTML = t.tips.map(tip => 
+                    `<li><span class="bullet">${tip.icon}</span>${tip.text}</li>`
+                ).join('');
+            }
+        
+            const foodTags = document.getElementById('foodTags');
+            if(foodTags){
+                foodTags.innerHTML = t.foods.map(food => 
+                    `<span class="tip-tag">${food}</span>`
+                ).join('');
+            }
+        }
+        
+        function goBack(){
+            localStorage.removeItem(config.storageKey);
+            localStorage.removeItem("cmti_survey_opened");
+            surveyOpened = false;
+            if(countdownInterval) clearInterval(countdownInterval);
+            currentQ = 0;
+            answers = [];
+            selectedGender = null;
+            location.reload();
+        }
+        
+        // 页面加载完成后执行
+        window.onload = function(){
+            // 先加载历史记录
+            loadHistory();
+            
+            // 检查是否有保存的结果
+            const savedData = localStorage.getItem(config.storageKey);
+            const savedOpenTime = localStorage.getItem("cmti_survey_opened");
+            
+            if(savedData && savedOpenTime){
+                try {
+                    const data = JSON.parse(savedData);
+                    const hoursPassed = (Date.now() - data.timestamp) / (1000 * 60 * 60);
+                    
+                    // 如果超过24小时，清理数据
+                    if(hoursPassed > config.resultExpiryHours){
+                        localStorage.removeItem(config.storageKey);
+                        localStorage.removeItem("cmti_survey_opened");
+                        return; // 继续显示开场页
+                    }
+                    
+                    // 有有效数据，恢复状态
+                    allScores = data.scores;
+                    userType = data.type;
+                    const elapsed = Math.floor((Date.now() - parseInt(savedOpenTime)) / 1000);
+                    
+                    // 隐藏开场页
+                    const startPage = document.getElementById('startPage');
+                    if(startPage) startPage.style.display = "none";
+                    
+                    if(elapsed >= config.minSurveyTime){
+                        // 问卷已完成，直接显示结果
+                        showResult();
+                    } else {
+                        // 问卷未完成，显示锁定页并恢复倒计时
+                        showLock();
+                        surveyOpened = true;
+                        
+                        const countdownTip = document.getElementById("countdownTip");
+                        const countdownEl = document.getElementById("countdown");
+                        const btnSurvey = document.getElementById("btnSurvey");
+                        const step2 = document.getElementById('step2');
+                        
+                        if(step2){
+                            step2.classList.add("completed");
+                            step2.innerHTML = '<div class="step-num">✓</div><div>已打开问卷（请填写）</div>';
+                        }
+                        if(btnSurvey){
+                            btnSurvey.innerHTML = "✓ 问卷已打开";
+                            btnSurvey.disabled = true;
+                        }
+                        if(countdownTip) countdownTip.classList.remove("hidden");
+                        
+                        let remaining = config.minSurveyTime - elapsed;
+                        if(remaining < 0) remaining = 0;
+                        if(countdownEl) countdownEl.innerText = remaining;
+                        
+                        if(remaining > 0){
+                            countdownInterval = setInterval(() => {
+                                remaining--;
+                                if(countdownEl) countdownEl.innerText = remaining;
+                                if(remaining <= 0){
+                                    clearInterval(countdownInterval);
+                                    enableUnlock();
+                                }
+                            }, 1000);
+                        } else {
+                            enableUnlock();
+                        }
+                    }
+                } catch(e) {
+                    console.error('数据解析错误', e);
+                }
+            }
+            // 如果没有保存的数据，保持开场页显示
+        };
+    </script>
+
+</body>
+
+</html>
